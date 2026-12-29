@@ -1,20 +1,27 @@
 import aboutHomepageImage from '../assets/aboutHomepage.webp'
 import { fetchSanityData, isSanityConfigured } from './sanity'
 
-function optimizeImageUrl(url: string, width = 1800) {
+export function optimizeImageUrl(url: string, width = 1800) {
     if (!url) {
         return url
     }
 
-    if (url.includes('cdn.sanity.io/images/')) {
-        const separator = url.includes('?') ? '&' : '?'
-        return `${url}${separator}auto=format&fit=max&w=${width}`
-    }
-
-    if (url.includes('images.unsplash.com/')) {
-        const separator = url.includes('?') ? '&' : '?'
-        return `${url}${separator}auto=format&fit=crop&w=${width}&q=80`
-    }
+    try {
+        const parsed = new URL(url)
+        if (parsed.hostname === 'cdn.sanity.io' && parsed.pathname.startsWith('/images/')) {
+            parsed.searchParams.set('auto', 'format')
+            parsed.searchParams.set('fit', 'max')
+            parsed.searchParams.set('w', String(width))
+            return parsed.href
+        }
+        if (parsed.hostname === 'images.unsplash.com') {
+            parsed.searchParams.set('auto', 'format')
+            parsed.searchParams.set('fit', 'crop')
+            parsed.searchParams.set('w', String(width))
+            parsed.searchParams.set('q', '80')
+            return parsed.href
+        }
+    } catch { /* Local image paths need no CDN parameters. */ }
 
     return url
 }
@@ -39,6 +46,7 @@ export type GallerySettings = {
     description: string
     expandLabel: string
     collapseLabel: string
+    portfolioCta: HeroCta
 }
 
 export type AboutSettings = {
@@ -48,6 +56,7 @@ export type AboutSettings = {
     role: string
     firstParagraph: string
     secondParagraph: string
+    cta: HeroCta
 }
 
 export type MarqueeSettings = {
@@ -55,6 +64,7 @@ export type MarqueeSettings = {
 }
 
 export type SocialCard = {
+    enabled?: boolean
     label: string
     title: string
     description: string
@@ -83,6 +93,7 @@ export type ContactSettings = {
     description: string
     whatsapp: ContactCta
     email: ContactCta
+    pageCta: HeroCta
 }
 
 export type FooterLink = {
@@ -117,6 +128,9 @@ export type PhotoAlbum = {
     coverImageAlt: string
     orderRank?: number
     photos: AlbumPhoto[]
+    categoryId?: string
+    categoryTitle?: string
+    seo?: { title?: string; description?: string; imageUrl?: string }
 }
 
 export type HeroImage = AlbumPhoto & {
@@ -150,39 +164,41 @@ type SanityHomepageResponse = {
 type SanityAlbumResponse = Partial<PhotoAlbum> | null
 
 export const seedHeroSettings: HeroSettings = {
-    eyebrow: 'Fotografia di ritratto, maternita e storie vere',
-    title: 'Album fotografici che raccontano persone, emozioni e luce',
-    subtitle: 'Ogni cover apre un progetto completo.',
+    eyebrow: 'Fotografa · Ritratti e progetti fotografici',
+    title: 'Fotografie che\nparlano di te.',
+    subtitle: 'Ritratti e progetti fotografici con Francesca Bianchetti.',
     description:
-        'La cliente potra aggiornare titolo, testi, CTA e decidere quali immagini degli album devono comparire nello slider hero della homepage.',
+        'Cerchi fotografie per te, per la tua famiglia o per il tuo lavoro? Guarda i miei progetti e raccontami cosa hai in mente.',
     primaryCta: {
-        label: 'Scopri gli album',
-        href: '#gallery',
+        label: 'Parliamo del progetto',
+        href: '/contatti',
     },
     secondaryCta: {
-        label: 'Parliamone',
-        href: '#info',
+        label: 'Esplora il portfolio',
+        href: '/portfolio',
     },
 }
 
 export const seedGallerySettings: GallerySettings = {
     eyebrow: 'Album fotografici',
-    title: 'Gallery',
+    title: 'Progetti fotografici.',
     description:
-        'Ogni cover apre un album completo. Da Sanity la cliente potra caricare tutte le foto, scegliere la cover e decidere quali immagini segnare come featured per la hero.',
+        'Una selezione di progetti e ricerche fotografiche.',
     expandLabel: 'Scopri di più',
     collapseLabel: 'Mostra meno',
+    portfolioCta: { label: 'Tutti gli album', href: '/portfolio' },
 }
 
 export const seedAboutSettings: AboutSettings = {
+    cta: { label: 'Scopri chi sono', href: '/chi-sono' },
     imageUrl: aboutHomepageImage,
     imageAlt: 'Ritratto di Francesca Bianchetti',
-    title: 'Francesca Bianchetti',
+    title: 'Ciao, sono Francesca.',
     role: 'Fotografa',
     firstParagraph:
-        "Ogni scatto nasce dall'ascolto: luce, persone, gesto e atmosfera. Il mio lavoro unisce sensibilita narrativa e cura tecnica per raccontare storie autentiche.",
+        'Prima degli scatti, mi interessa capire chi ho davanti e quali fotografie desidera. Partiamo da una conversazione e prepariamo insieme il servizio.',
     secondParagraph:
-        'Realizzo servizi fotografici con uno stile elegante ma contemporaneo, costruendo immagini pensate per durare nel tempo e restituire identita a chi ho davanti.',
+        'Se non sai come muoverti davanti all’obiettivo, ne parliamo. Ti accompagno nella scelta del contesto e durante le fotografie.',
 }
 
 export const seedMarqueeSettings: MarqueeSettings = {
@@ -198,63 +214,63 @@ export const seedSocialSettings: SocialSettings = {
     eyebrow: 'SEGUIMI',
     title: 'Seguimi sui social',
     description:
-        'Qui Francesca potra mostrare i profili social collegati da Sanity, con link aggiornabili dal back office senza toccare il codice.',
+        'Qui condivido gli ultimi lavori e quello che succede durante un servizio fotografico.',
     cards: [
         {
             label: 'SOCIAL',
             title: 'Instagram',
-            description: 'Portfolio, backstage e nuovi lavori pubblicati con continuita.',
+            enabled: true,
+            description: 'Nuove fotografie e momenti dal set.',
             href: 'https://www.instagram.com/francescabianchetti/',
         },
         {
             label: 'ISPIRAZIONI',
             title: 'Pinterest',
-            description: 'Raccolte visive, moodboard e immagini selezionate da esplorare.',
+            enabled: false,
+            description: 'Fotografie e riferimenti per preparare nuovi progetti.',
             href: 'https://www.pinterest.com/',
         },
         {
             label: 'PROGETTI',
             title: 'Behance',
-            description: 'Progetti completi e narrazioni visive presentate in modo piu editoriale.',
+            enabled: false,
+            description: 'I progetti fotografici, dal primo scatto alla serie completa.',
             href: 'https://www.behance.net/',
         },
     ],
 }
 
 export const seedContactSettings: ContactSettings = {
+    pageCta: { label: 'Tutti i contatti', href: '/contatti' },
     eyebrow: 'CONTATTAMI',
-    title: 'Parliamone',
+    title: 'Parliamo delle tue fotografie.',
     description:
-        'Se vuoi chiedere informazioni, raccontarmi il tuo progetto o prenotare uno shooting, puoi contattarmi direttamente.',
+        'Scrivimi che fotografie vorresti, il luogo e una data indicativa. Possiamo partire anche da una domanda.',
     whatsapp: {
         eyebrow: 'CONTATTAMI SU',
         title: 'WhatsApp',
-        description: 'Risposta rapida per info e disponibilita',
+        description: 'Per una domanda o per chiedere disponibilità.',
         label: 'Apri chat',
-        href: 'https://wa.me/393331234567',
+        href: '',
         actionLabel: 'Apri chat',
     },
     email: {
         eyebrow: 'OPPURE INVIAMI UNA',
         title: 'Email',
-        description: 'Per richieste dettagliate e collaborazioni',
+        description: 'Per descrivere il progetto e inviare riferimenti.',
         label: 'Apri mail',
-        href: 'mailto:francesca@example.com',
+        href: '',
         actionLabel: 'Apri mail',
     },
 }
 
 export const seedFooterSettings: FooterSettings = {
     brandName: 'Francesca Bianchetti',
-    description: 'Fotografia di ritratto, storie e identita visive.',
+    description: 'Ritratti e progetti fotografici con Francesca Bianchetti.',
     links: [
         {
             label: 'Instagram',
             href: 'https://www.instagram.com/francescabianchetti/',
-        },
-        {
-            label: 'Email',
-            href: 'mailto:francesca@example.com',
         },
     ],
     backToTopLabel: 'Torna su',
@@ -264,11 +280,13 @@ export const seedFooterSettings: FooterSettings = {
 export const seedAlbums: PhotoAlbum[] = [
     {
         _id: 'album-maternita-luce',
-        title: 'Maternita in controluce',
+        categoryId: 'category-persone',
+        categoryTitle: 'Persone',
+        title: 'Maternità in controluce',
         slug: 'maternita-in-controluce',
-        summary: 'Un album morbido e luminoso, costruito tra gesti lenti, attese e dettagli delicati.',
-        location: 'Como',
-        coverImageUrl: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80',
+        summary: 'Ritratti durante l’attesa, tra la luce di una finestra e le mani sul ventre.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/8e214552e27faafc4f210e36b2376a7049860ac5-1200x1807.webp',
         coverImageAlt: 'Cover album maternita in controluce',
         orderRank: 1,
         photos: [
@@ -276,7 +294,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'maternita-1',
                 title: 'Ritratto frontale',
                 alt: 'Ritratto maternita in una stanza luminosa',
-                imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/0926b558ebb918c9f00ad50fc0a07efec4bc1ec5-1200x1800.webp',
                 featuredInHomepage: true,
                 heroOrder: 1,
             },
@@ -284,14 +302,14 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'maternita-2',
                 title: 'Mani sul ventre',
                 alt: 'Dettaglio delle mani sul ventre in gravidanza',
-                imageUrl: 'https://images.unsplash.com/photo-1545239351-1141bd82e8a6?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/7a1e82983b41ea083ad433c3d1dde8d4e74f40e8-1200x1450.webp',
                 featuredInHomepage: false,
             },
             {
                 _key: 'maternita-3',
                 title: 'Profilo vicino alla finestra',
                 alt: 'Profilo in controluce vicino a una finestra',
-                imageUrl: 'https://images.unsplash.com/photo-1487412720507-e7ab37603c6f?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/24bde9d92ae5deab08c1bfbbca1ed5687591b67f-1200x800.webp',
                 featuredInHomepage: true,
                 heroOrder: 4,
             },
@@ -301,9 +319,11 @@ export const seedAlbums: PhotoAlbum[] = [
         _id: 'album-famiglia-casa',
         title: 'Famiglia a casa',
         slug: 'famiglia-a-casa',
-        summary: 'Una serie spontanea, intima e quotidiana pensata per conservare movimenti veri.',
-        location: 'Milano',
-        coverImageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=80',
+        categoryId: 'category-persone',
+        categoryTitle: 'Persone',
+        summary: 'Un servizio a casa, tra giochi, abbracci e momenti in famiglia.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/9c3bee8f5e56d433b2b1b19d61d9786a470e50d3-1200x800.webp',
         coverImageAlt: 'Cover album famiglia a casa',
         orderRank: 2,
         photos: [
@@ -311,7 +331,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'famiglia-1',
                 title: 'Abbraccio sul divano',
                 alt: 'Famiglia seduta insieme sul divano',
-                imageUrl: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/7913e06f957d466c2224a742bed33f089cde2dbd-1200x801.webp',
                 featuredInHomepage: true,
                 heroOrder: 2,
             },
@@ -319,14 +339,14 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'famiglia-2',
                 title: 'Gioco sul tappeto',
                 alt: 'Genitori e bambini mentre giocano sul tappeto',
-                imageUrl: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/d58999555d8ff8dd334a0e2a0a64258e80458e0d-1200x1800.webp',
                 featuredInHomepage: false,
             },
             {
                 _key: 'famiglia-3',
                 title: 'Ritratto naturale',
                 alt: 'Ritratto di famiglia con luce naturale',
-                imageUrl: 'https://images.unsplash.com/photo-1516589091380-5d8e87df6999?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/4b7a279d51feb37a0ed662d757594c4d31efb37a-1200x800.webp',
                 featuredInHomepage: false,
             },
         ],
@@ -335,9 +355,11 @@ export const seedAlbums: PhotoAlbum[] = [
         _id: 'album-brand-editoriale',
         title: 'Branding editoriale',
         slug: 'branding-editoriale',
-        summary: 'Un racconto fotografico pensato per professioniste, brand personali e contenuti coordinati.',
-        location: 'Bologna',
-        coverImageUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80',
+        categoryId: 'category-ricerca',
+        categoryTitle: 'Ricerca visiva',
+        summary: 'Ritratti, dettagli e immagini di lavoro da usare sul sito e nei canali del tuo progetto.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/a5a6da9b12b870a878209fb77b440d37da3dd9bd-1200x1800.webp',
         coverImageAlt: 'Cover album branding editoriale',
         orderRank: 3,
         photos: [
@@ -345,7 +367,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'branding-1',
                 title: 'Ritratto editoriale',
                 alt: 'Ritratto editoriale in studio',
-                imageUrl: 'https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/49fb67505ca5c6b35a71516a4895a414eb7d4618-1200x1648.webp',
                 featuredInHomepage: true,
                 heroOrder: 3,
             },
@@ -353,14 +375,14 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'branding-2',
                 title: 'Dettaglio prodotto',
                 alt: 'Dettaglio mani e materiali del brand',
-                imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/5bbc23db3b6e3a4117d2b7e6e161d445a2c53a9e-1200x1661.webp',
                 featuredInHomepage: false,
             },
             {
                 _key: 'branding-3',
                 title: 'Scena di lavoro',
                 alt: 'Professionista al lavoro davanti a una scrivania',
-                imageUrl: 'https://images.unsplash.com/photo-1521572267360-ee0c2909d518?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/813c95c938e56a3e94859bcf4d3952283f36a5a4-1200x1800.webp',
                 featuredInHomepage: false,
             },
         ],
@@ -369,9 +391,11 @@ export const seedAlbums: PhotoAlbum[] = [
         _id: 'album-coppia-lago',
         title: 'Coppia al lago',
         slug: 'coppia-al-lago',
-        summary: 'Un servizio essenziale e arioso, costruito tra acqua, silenzi e movimenti naturali.',
-        location: 'Lago di Garda',
-        coverImageUrl: 'https://images.unsplash.com/photo-1516589091380-5d8e87df6999?auto=format&fit=crop&w=1200&q=80',
+        categoryId: 'category-persone',
+        categoryTitle: 'Persone',
+        summary: 'Una passeggiata in coppia, fotografata tra il molo e la riva del lago.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/4b7a279d51feb37a0ed662d757594c4d31efb37a-1200x800.webp',
         coverImageAlt: 'Cover album coppia al lago',
         orderRank: 4,
         photos: [
@@ -379,7 +403,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'coppia-1',
                 title: 'Passeggiata sul molo',
                 alt: 'Coppia che cammina sul molo al tramonto',
-                imageUrl: 'https://images.unsplash.com/photo-1516589178581-6cd7833ae3b2?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/0926b558ebb918c9f00ad50fc0a07efec4bc1ec5-1200x1800.webp',
                 featuredInHomepage: false,
             },
         ],
@@ -388,9 +412,11 @@ export const seedAlbums: PhotoAlbum[] = [
         _id: 'album-neonato-casa',
         title: 'Neonato a casa',
         slug: 'neonato-a-casa',
-        summary: 'Un racconto intimo fatto di dettagli, mani, sonno leggero e ambienti vissuti.',
-        location: 'Parma',
-        coverImageUrl: 'https://images.unsplash.com/photo-1519345182560-3f2917c472ef?auto=format&fit=crop&w=1200&q=80',
+        categoryId: 'category-dettagli',
+        categoryTitle: 'Dettagli',
+        summary: 'I primi giorni a casa: piccoli gesti, mani e momenti insieme.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/d58999555d8ff8dd334a0e2a0a64258e80458e0d-1200x1800.webp',
         coverImageAlt: 'Cover album neonato a casa',
         orderRank: 5,
         photos: [
@@ -398,7 +424,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'neonato-1',
                 title: 'Dettaglio mani',
                 alt: 'Dettaglio delle mani di un neonato',
-                imageUrl: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/9c3bee8f5e56d433b2b1b19d61d9786a470e50d3-1200x800.webp',
                 featuredInHomepage: false,
             },
         ],
@@ -407,9 +433,11 @@ export const seedAlbums: PhotoAlbum[] = [
         _id: 'album-ritratti-studio',
         title: 'Ritratti in studio',
         slug: 'ritratti-in-studio',
-        summary: 'Una serie pulita e diretta, pensata per enfatizzare presenza, sguardo e personalita.',
-        location: 'Studio, Verona',
-        coverImageUrl: 'https://images.unsplash.com/photo-1521119989659-a83eee488004?auto=format&fit=crop&w=1200&q=80',
+        categoryId: 'category-persone',
+        categoryTitle: 'Persone',
+        summary: 'Ritratti su fondo neutro per presentarti sul sito, nel curriculum o sui tuoi profili professionali.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/49fb67505ca5c6b35a71516a4895a414eb7d4618-1200x1648.webp',
         coverImageAlt: 'Cover album ritratti in studio',
         orderRank: 6,
         photos: [
@@ -417,7 +445,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'studio-1',
                 title: 'Ritratto neutro',
                 alt: 'Ritratto in studio con sfondo neutro',
-                imageUrl: 'https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/a5a6da9b12b870a878209fb77b440d37da3dd9bd-1200x1800.webp',
                 featuredInHomepage: false,
             },
         ],
@@ -426,9 +454,11 @@ export const seedAlbums: PhotoAlbum[] = [
         _id: 'album-evento-intimo',
         title: 'Evento intimo',
         slug: 'evento-intimo',
-        summary: 'Piccoli eventi, atmosfere raccolte e immagini che tengono insieme persone e spazio.',
-        location: 'Modena',
-        coverImageUrl: 'https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1200&q=80',
+        categoryId: 'category-ricerca',
+        categoryTitle: 'Ricerca visiva',
+        summary: 'Le persone, i brindisi e i dettagli di un incontro da ricordare.',
+        location: '',
+        coverImageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/7913e06f957d466c2224a742bed33f089cde2dbd-1200x801.webp',
         coverImageAlt: 'Cover album evento intimo',
         orderRank: 7,
         photos: [
@@ -436,7 +466,7 @@ export const seedAlbums: PhotoAlbum[] = [
                 _key: 'evento-1',
                 title: 'Brindisi serale',
                 alt: 'Piccolo brindisi durante un evento serale',
-                imageUrl: 'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=1200&q=80',
+                imageUrl: 'https://cdn.sanity.io/images/axuo70sl/production/8e214552e27faafc4f210e36b2376a7049860ac5-1200x1807.webp',
                 featuredInHomepage: false,
             },
         ],
@@ -458,7 +488,8 @@ const homepageQuery = `
     "title": galleryTitle,
     "description": galleryDescription,
     "expandLabel": galleryExpandLabel,
-    "collapseLabel": galleryCollapseLabel
+    "collapseLabel": galleryCollapseLabel,
+    "portfolioCta": galleryPortfolioCta
   },
   "about": *[_type == "heroSettings" && _id == "heroSettings"][0]{
     "imageUrl": aboutImage.asset->url,
@@ -466,7 +497,8 @@ const homepageQuery = `
     "title": aboutTitle,
     "role": aboutRole,
     "firstParagraph": aboutFirstParagraph,
-    "secondParagraph": aboutSecondParagraph
+    "secondParagraph": aboutSecondParagraph,
+    "cta": aboutCta
   },
   "marquee": *[_type == "heroSettings" && _id == "heroSettings"][0]{
     "lines": [
@@ -505,6 +537,7 @@ const homepageQuery = `
     "eyebrow": contactEyebrow,
     "title": contactTitle,
     "description": contactDescription,
+    "pageCta": contactPageCta,
     "whatsapp": {
       "eyebrow": whatsappEyebrow,
       "title": whatsappTitle,
@@ -547,6 +580,9 @@ const homepageQuery = `
     "coverImageUrl": coverImage.asset->url,
     "coverImageAlt": coalesce(coverImageAlt, title),
     orderRank,
+    "categoryId": category->_id,
+    "categoryTitle": category->title,
+    seo{title, description, "imageUrl": image.asset->url},
     photos[]{
       _key,
       title,
@@ -561,7 +597,7 @@ const homepageQuery = `
 
 function albumQuery(slug: string) {
     return `
-*[_type == "photoAlbum" && slug.current == "${slug}"][0]{
+*[_type == "photoAlbum" && slug.current == ${JSON.stringify(slug)}][0]{
   _id,
   title,
   "slug": slug.current,
@@ -570,6 +606,9 @@ function albumQuery(slug: string) {
   "coverImageUrl": coverImage.asset->url,
   "coverImageAlt": coalesce(coverImageAlt, title),
   orderRank,
+  "categoryId": category->_id,
+  "categoryTitle": category->title,
+  seo{title, description, "imageUrl": image.asset->url},
   photos[]{
     _key,
     title,
@@ -607,6 +646,7 @@ function normalizeGallery(value: Partial<GallerySettings> | undefined): GalleryS
         description: value?.description?.trim() || seedGallerySettings.description,
         expandLabel: value?.expandLabel?.trim() || seedGallerySettings.expandLabel,
         collapseLabel: value?.collapseLabel?.trim() || seedGallerySettings.collapseLabel,
+        portfolioCta: normalizeCta(value?.portfolioCta, seedGallerySettings.portfolioCta),
     }
 }
 
@@ -618,6 +658,7 @@ function normalizeAbout(value: Partial<AboutSettings> | undefined): AboutSetting
         role: value?.role?.trim() || seedAboutSettings.role,
         firstParagraph: value?.firstParagraph?.trim() || seedAboutSettings.firstParagraph,
         secondParagraph: value?.secondParagraph?.trim() || seedAboutSettings.secondParagraph,
+        cta: normalizeCta(value?.cta, seedAboutSettings.cta),
     }
 }
 
@@ -631,6 +672,7 @@ function normalizeMarquee(value: Partial<MarqueeSettings> | undefined): MarqueeS
 
 function normalizeSocialCard(value: Partial<SocialCard> | undefined, fallback: SocialCard): SocialCard {
     return {
+        enabled: value?.enabled ?? fallback.enabled ?? true,
         label: value?.label?.trim() || fallback.label,
         title: value?.title?.trim() || fallback.title,
         description: value?.description?.trim() || fallback.description,
@@ -677,6 +719,7 @@ function normalizeContact(value: Partial<ContactSettings> | undefined): ContactS
         description: value?.description?.trim() || seedContactSettings.description,
         whatsapp: normalizeContactCta(value?.whatsapp, seedContactSettings.whatsapp),
         email: normalizeContactCta(value?.email, seedContactSettings.email),
+        pageCta: normalizeCta(value?.pageCta, seedContactSettings.pageCta),
     }
 }
 
@@ -708,8 +751,7 @@ function normalizeFooter(value: Partial<FooterSettings> | undefined): FooterSett
 }
 
 function normalizePhotos(
-    photos: Array<Partial<AlbumPhoto>> | undefined,
-    fallbackPhotos: AlbumPhoto[]
+    photos: Array<Partial<AlbumPhoto>> | undefined
 ): AlbumPhoto[] {
     const normalizedPhotos = (photos || [])
         .filter((photo): photo is Partial<AlbumPhoto> & { imageUrl: string } => Boolean(photo?.imageUrl))
@@ -722,7 +764,7 @@ function normalizePhotos(
             heroOrder: typeof photo.heroOrder === 'number' ? photo.heroOrder : undefined,
         }))
 
-    return normalizedPhotos.length ? normalizedPhotos : fallbackPhotos
+    return normalizedPhotos
 }
 
 function normalizeAlbums(albums: Array<Partial<PhotoAlbum>> | undefined, fallbackAlbums: PhotoAlbum[]): PhotoAlbum[] {
@@ -731,22 +773,23 @@ function normalizeAlbums(albums: Array<Partial<PhotoAlbum>> | undefined, fallbac
             return Boolean(album?.slug && album?.coverImageUrl)
         })
         .map((album, index) => {
-            const fallbackAlbum = fallbackAlbums[index]
-
             return {
-                _id: album._id || fallbackAlbum?._id || `album-${index + 1}`,
-                title: album.title?.trim() || fallbackAlbum?.title || `Album ${index + 1}`,
+                _id: album._id || `album-${index + 1}`,
+                title: album.title?.trim() || `Album ${index + 1}`,
                 slug: album.slug,
-                summary: album.summary?.trim() || fallbackAlbum?.summary || '',
-                location: album.location?.trim() || fallbackAlbum?.location || '',
+                categoryId: album.categoryId || '',
+                categoryTitle: album.categoryTitle || '',
+                seo: album.seo,
+                summary: album.summary?.trim() || '',
+                location: album.location?.trim() || '',
                 coverImageUrl: optimizeImageUrl(album.coverImageUrl, 1800),
-                coverImageAlt: album.coverImageAlt?.trim() || album.title?.trim() || fallbackAlbum?.coverImageAlt || `Cover album ${index + 1}`,
-                orderRank: typeof album.orderRank === 'number' ? album.orderRank : fallbackAlbum?.orderRank,
-                photos: normalizePhotos(album.photos, fallbackAlbum?.photos || []),
+                coverImageAlt: album.coverImageAlt?.trim() || album.title?.trim() || `Cover album ${index + 1}`,
+                orderRank: typeof album.orderRank === 'number' ? album.orderRank : undefined,
+                photos: normalizePhotos(album.photos),
             }
         })
 
-    return normalizedAlbums.length ? normalizedAlbums : fallbackAlbums
+    return Array.isArray(albums) ? normalizedAlbums : fallbackAlbums
 }
 
 function getFeaturedImages(albums: PhotoAlbum[]): HeroImage[] {
@@ -769,14 +812,14 @@ function getFeaturedImages(albums: PhotoAlbum[]): HeroImage[] {
 }
 
 function buildHomepageContent(
-    hero: HeroSettings,
-    gallery: GallerySettings,
-    about: AboutSettings,
-    marquee: MarqueeSettings,
-    social: SocialSettings,
-    contact: ContactSettings,
-    footer: FooterSettings,
-    albums: PhotoAlbum[]
+    hero: HeroSettings = seedHeroSettings,
+    gallery: GallerySettings = seedGallerySettings,
+    about: AboutSettings = seedAboutSettings,
+    marquee: MarqueeSettings = seedMarqueeSettings,
+    social: SocialSettings = seedSocialSettings,
+    contact: ContactSettings = seedContactSettings,
+    footer: FooterSettings = seedFooterSettings,
+    albums: PhotoAlbum[] = seedAlbums
 ): HomepageContent {
     const featuredImages = getFeaturedImages(albums)
 
@@ -789,26 +832,21 @@ function buildHomepageContent(
         contact,
         footer,
         albums,
-        featuredImages: featuredImages.length ? featuredImages : getFeaturedImages(seedAlbums),
+        featuredImages: featuredImages.length ? featuredImages : albums.map(album => ({
+            _key: album._id, title: album.title, alt: album.coverImageAlt, imageUrl: album.coverImageUrl,
+            featuredInHomepage: false, albumSlug: album.slug, albumTitle: album.title,
+        })),
     }
 }
 
 export async function getHomepageContent(): Promise<HomepageContent> {
     if (!isSanityConfigured) {
-        return buildHomepageContent(
-            seedHeroSettings,
-            seedGallerySettings,
-            seedAboutSettings,
-            seedMarqueeSettings,
-            seedSocialSettings,
-            seedContactSettings,
-            seedFooterSettings,
-            seedAlbums
-        )
+        return buildHomepageContent()
     }
 
     try {
         const response = await fetchSanityData<SanityHomepageResponse>(homepageQuery)
+        if (!response.hero && !response.albums?.length) return buildHomepageContent()
         const albums = normalizeAlbums(response.albums, seedAlbums)
         const hero = normalizeHero(response.hero)
         const gallery = normalizeGallery(response.gallery)
@@ -821,16 +859,7 @@ export async function getHomepageContent(): Promise<HomepageContent> {
         return buildHomepageContent(hero, gallery, about, marquee, social, contact, footer, albums)
     } catch (error) {
         console.error('Unable to load homepage content from Sanity.', error)
-        return buildHomepageContent(
-            seedHeroSettings,
-            seedGallerySettings,
-            seedAboutSettings,
-            seedMarqueeSettings,
-            seedSocialSettings,
-            seedContactSettings,
-            seedFooterSettings,
-            seedAlbums
-        )
+        return buildHomepageContent()
     }
 }
 
@@ -843,7 +872,8 @@ export async function getAlbumBySlug(slug: string): Promise<PhotoAlbum | null> {
         const response = await fetchSanityData<SanityAlbumResponse>(albumQuery(slug))
 
         if (!response?.slug || !response.coverImageUrl) {
-            return seedAlbums.find((album) => album.slug === slug) || null
+            const isUnpublishedSite = await fetchSanityData<boolean>('count(*[_type in ["heroSettings", "photoAlbum"]]) == 0')
+            return isUnpublishedSite === true ? seedAlbums.find(album => album.slug === slug) || null : null
         }
 
         return normalizeAlbums([response], seedAlbums).find((album) => album.slug === slug) || null

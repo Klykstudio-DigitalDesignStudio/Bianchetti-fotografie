@@ -1,0 +1,11 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="390" height="38" viewBox="0 0 390 38" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Wave transition / #F9F4EB to #D5E94C" clip-path="url(#clip0_0_30)">
+<path id="Vector" d="M390 0H0V38H390V0Z" fill="#F9F4EB"/>
+<path id="Vector_2" d="M0 25.1C39 25.1 46.8 7.6 97.5 7.6C148.2 7.6 156 25.8 195 25.8C234 25.8 253.5 7.6 292.5 7.6C331.5 7.6 351 25.1 390 25.1V38H0V25.1Z" fill="#D5E94C"/>
+</g>
+<defs>
+<clipPath id="clip0_0_30">
+<rect width="390" height="38" fill="white"/>
+</clipPath>
+</defs>
+</svg>

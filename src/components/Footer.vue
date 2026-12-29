@@ -1,55 +1,29 @@
 <template>
-  <footer class="border-t border-pink-200 bg-linear-to-r from-rose-200 via-orange-200 to-amber-200">
-    <div class="mx-auto flex w-full max-w-screen-2xl flex-col gap-8 px-6 py-10 sm:px-10 lg:px-16">
-      <div class="flex flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
-        <div>
-          <p class="font-display text-3xl text-pink-700">{{ footerContent.brandName }}</p>
-          <p class="pt-2 text-sm text-gray-700">{{ footerContent.description }}</p>
-        </div>
-
-        <div class="flex flex-col gap-3 text-sm sm:flex-row sm:gap-4">
-          <a
-            v-for="(link, index) in footerContent.links"
-            :key="`${link.label}-${index}`"
-            :href="link.href"
-            :target="isExternalLink(link.href) ? '_blank' : undefined"
-            :rel="isExternalLink(link.href) ? 'noopener noreferrer' : undefined"
-            :class="[
-              'rounded-full px-4 py-2 text-center text-white transition',
-              index % 2 === 0 ? 'bg-pink-500 hover:bg-pink-600' : 'bg-orange-500 hover:bg-orange-600',
-            ]">
-            {{ link.label }}
-          </a>
-          <a
-            :href="footerContent.backToTopHref"
-            class="rounded-full bg-amber-500 px-4 py-2 text-center text-white transition hover:bg-amber-600">
-            {{ footerContent.backToTopLabel }}
-          </a>
+  <footer class="site-footer">
+    <div class="site-container">
+      <div class="footer-main">
+        <div><RouterLink to="/" class="footer-brand"><BrandLogo light /></RouterLink><p class="footer-description">{{ site.footer.description }}</p></div>
+        <nav class="footer-navigation" :aria-label="site.labels.footerNavigationLabel">
+          <RouterLink to="/">{{ site.navigation.home }}</RouterLink><RouterLink to="/chi-sono">{{ site.navigation.about }}</RouterLink>
+          <RouterLink to="/portfolio">{{ site.navigation.portfolio }}</RouterLink><RouterLink to="/contatti">{{ site.navigation.contact }}</RouterLink>
+        </nav>
+        <div class="footer-links">
+          <a v-for="(link,index) in site.footer.links" :key="index" :href="link.href" :target="link.href.startsWith('http') ? '_blank' : undefined" :rel="link.href.startsWith('http') ? 'noopener noreferrer' : undefined">{{ link.label }} <span aria-hidden="true">→</span></a>
+          <RouterLink v-if="site.footer.backToTopHref.startsWith('/') || site.footer.backToTopHref.startsWith('#')" :to="site.footer.backToTopHref.startsWith('#') ? '/' + site.footer.backToTopHref : site.footer.backToTopHref">{{ site.footer.backToTopLabel }} ↑</RouterLink>
+          <a v-else :href="site.footer.backToTopHref">{{ site.footer.backToTopLabel }} ↑</a>
         </div>
       </div>
-
-      <p class="text-sm text-gray-700">
-        Made by
-        <a href="https://www.klyk.studio" target="_blank" rel="noopener noreferrer" class="font-medium text-pink-700 transition hover:text-pink-800">klyk.studio</a>
-        and
-        <a href="https://www.thefroggystudio.com" target="_blank" rel="noopener noreferrer" class="font-medium text-pink-700 transition hover:text-pink-800">thefroggystudio</a>
-      </p>
+      <div class="footer-bottom">
+        <p>{{ site.footer.copyrightText }}</p>
+        <p class="footer-credits">{{ site.footer.creditsPrefix }} <template v-for="(credit,index) in site.footer.credits" :key="index"><span v-if="index">{{ site.footer.creditsSeparator }}</span><a :href="credit.href" target="_blank" rel="noopener noreferrer">{{ credit.label }}</a></template></p>
+      </div>
     </div>
   </footer>
 </template>
-
 <script setup lang="ts">
-import { onMounted, ref } from 'vue'
-import { getHomepageContent, seedFooterSettings } from '../lib/content'
-
-const footerContent = ref(seedFooterSettings)
-
-function isExternalLink(href: string) {
-  return href.startsWith('http') || href.startsWith('mailto:')
-}
-
-onMounted(async () => {
-  const homepageContent = await getHomepageContent()
-  footerContent.value = homepageContent.footer
-})
+import { computed } from 'vue'
+import BrandLogo from './BrandLogo.vue'
+import { useWebsiteContent } from '../lib/pages'
+const {content} = useWebsiteContent()
+const site = computed(() => content.value.site)
 </script>

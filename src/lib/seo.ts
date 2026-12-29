@@ -1,6 +1,8 @@
 import { buildPageTitle, siteDefaultDescription, toAbsoluteUrl } from './site'
+import { useSSRContext } from 'vue'
 
 type SeoPayload = {
+    siteTitle?: string
     title?: string
     description?: string
     path?: string
@@ -78,14 +80,20 @@ export function resetSeoMeta() {
 }
 
 export function applySeo(payload: SeoPayload) {
-    const title = buildPageTitle(payload.title)
-    const description = payload.description?.trim() || siteDefaultDescription
+    if (import.meta.env.SSR) {
+        const context = useSSRContext()
+        if (context) context.seo = payload
+        return
+    }
+    const title = buildPageTitle(payload.title, payload.siteTitle)
+    const description = payload.description?.trim().replace(/\s+/g, ' ') || siteDefaultDescription
     const canonicalUrl = toAbsoluteUrl(payload.path || '/')
     const imageUrl = payload.image ? normalizeUrl(payload.image) : ''
     const robots = payload.noindex ? 'noindex, nofollow' : 'index, follow'
     const type = payload.type || 'website'
 
     document.title = title
+    if (payload.siteTitle) upsertMeta('meta[property="og:site_name"]', { property: 'og:site_name', content: payload.siteTitle })
 
     upsertMeta('meta[name="description"]', { name: 'description', content: description })
     upsertMeta('meta[name="robots"]', { name: 'robots', content: robots })

@@ -11,6 +11,7 @@ function buildSanityQueryUrl(query: string) {
 
     const searchParams = new URLSearchParams({
         query,
+        perspective: 'published',
     })
 
     return `https://${sanityProjectId}.api.sanity.io/v${sanityApiVersion}/data/query/${sanityDataset}?${searchParams.toString()}`
@@ -18,6 +19,7 @@ function buildSanityQueryUrl(query: string) {
 
 export async function fetchSanityData<T>(query: string): Promise<T> {
     const response = await fetch(buildSanityQueryUrl(query), {
+        signal: AbortSignal.timeout(10000),
         headers: {
             Accept: 'application/json',
         },

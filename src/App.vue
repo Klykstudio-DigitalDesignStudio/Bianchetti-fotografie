@@ -1,7 +1,7 @@
 <template>
-  <div class="min-h-screen bg-white">
+  <div class="site-shell">
     <Navabar />
-    <router-view />
+    <main id="main-content" tabindex="-1"><router-view /></main>
     <Footer />
   </div>
 </template>

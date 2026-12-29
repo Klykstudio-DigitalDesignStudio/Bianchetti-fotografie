@@ -1,5 +1,35 @@
-# Vue 3 + TypeScript + Vite
+# Francesca Bianchetti — Fotografie
 
-This template should help get you started developing with Vue 3 and TypeScript in Vite. The template uses Vue 3 `<script setup>` SFCs, check out the [script setup docs](https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup) to learn more.
+Portfolio Vue 3 con Vite, TypeScript, Tailwind, GSAP e contenuti Sanity.
 
-Learn more about the recommended Project Setup and IDE Support in the [Vue Docs TypeScript Guide](https://vuejs.org/guide/typescript/overview.html#project-setup).
+## Avvio locale
+
+```powershell
+npm ci
+npm run dev
+```
+
+Aprire l'indirizzo stampato da Vite, normalmente `http://localhost:5173`. Il comando `npm ci` installa anche Vite: va eseguito dopo aver clonato il repository.
+
+## Contenuti
+
+Copiare `.env.example` in `.env.local` e compilare le variabili per collegare il frontend a Sanity. Senza configurazione sono mostrati gli album e i testi dimostrativi in `src/lib/content.ts`. Foto e recapiti dimostrativi vanno sostituiti con quelli reali prima della pubblicazione.
+
+Sanity Studio si avvia separatamente con `npm run studio`. Il progetto è `axuo70sl`, dataset `production`. La guida [GESTIONE-CONTENUTI.md](GESTIONE-CONTENUTI.md) spiega dove modificare testi, foto, categorie e recapiti e come pubblicare le bozze predisposte.
+
+## Grafica e struttura
+
+Il sito segue i mockup Figma desktop/mobile: Home, Chi sono, Portfolio, Contatti e dettaglio album. I contatti usano WhatsApp ed email. Gli album hanno URL `/portfolio/:slug`; i precedenti `/album/:slug` continuano a funzionare. La struttura, gli adattamenti e le verifiche sono documentati in [STRUTTURA-SITO.md](STRUTTURA-SITO.md). Font e simboli grafici sono serviti localmente; la provenienza degli SVG è in [public/brand/README.md](public/brand/README.md).
+
+## Build
+
+```powershell
+npm run build
+npm run preview
+```
+
+Per verificare le corrispondenze dei contenuti CMS eseguire `npm run check:content`. Sito e Studio usano Vite 7 per evitare conflitti tra il plugin Vue e il runtime React di Sanity; React e styled-components sono dipendenze dello Studio.
+
+La build include il controllo TypeScript e genera HTML con contenuti e metadati per ogni pagina e album, leggibile senza JavaScript. Il prebuild genera sitemap e robots: impostare `VITE_SITE_URL` con il dominio reale; senza dominio la sitemap non contiene URL fittizi. La sitemap include le quattro pagine e gli album pubblicati su Sanity; se il CMS non è raggiungibile usa gli slug locali. Sul server configurare il fallback SPA per aprire direttamente tutte le rotte. `_headers` e `_redirects` sono predisposti per Cloudflare Pages/Netlify; verificarne l'effettiva applicazione sul servizio scelto.
+
+Finché Homepage e album non hanno documenti pubblicati il sito mostra i contenuti dimostrativi. Dopo la pubblicazione, ricaricare il sito per leggere gli aggiornamenti; eseguire una nuova build per aggiornare anche l'HTML statico, le anteprime social e la sitemap. Collegare un webhook Sanity al sistema di build dell'hosting prima del lancio. I contenuti già presenti nel vecchio documento Homepage rimangono compatibili; Impostazioni comuni e Contatti hanno precedenza per le rispettive sezioni condivise. Recapiti mancanti o demo restano non cliccabili; i social hanno un interruttore unico valido anche nel footer.

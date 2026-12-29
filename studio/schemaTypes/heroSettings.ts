@@ -1,3 +1,5 @@
+import { ctaField, seoField } from './sharedFields'
+
 const webpOnlyMessage = 'Per ora carica solo immagini in formato .webp, cosi evitiamo spreco di spazio.'
 
 function validateWebpImage(value: { asset?: { _ref?: string } } | undefined) {
@@ -8,7 +10,7 @@ function validateWebpImage(value: { asset?: { _ref?: string } } | undefined) {
     return value.asset._ref.endsWith('-webp') ? true : webpOnlyMessage
 }
 
-export default {
+const heroSettings = {
     name: 'heroSettings',
     title: 'Hero Homepage',
     type: 'document',
@@ -365,4 +367,25 @@ export default {
             }
         },
     },
+}
+
+export default {
+  ...heroSettings,
+  title: 'Homepage',
+  groups: [
+    {name:'hero',title:'Hero',default:true}, {name:'gallery',title:'Album in evidenza'},
+    {name:'about',title:'Anteprima Chi sono'}, {name:'marquee',title:'Archivio testi precedenti'},
+    {name:'shared',title:'Campi precedenti (compatibilità)'}, {name:'seo',title:'SEO'},
+  ],
+  fields: [
+    ...heroSettings.fields.map(field => ({
+      ...field,
+      hidden: field.name.startsWith('marquee') || ['galleryExpandLabel','galleryCollapseLabel','contactPageCta'].includes(field.name),
+      group: field.name.startsWith('gallery') ? 'gallery' : field.name.startsWith('about') ? 'about' : field.name.startsWith('marquee') ? 'marquee' : ['eyebrow','title','subtitle','description','primaryCta','secondaryCta'].includes(field.name) ? 'hero' : 'shared',
+    })),
+    {...ctaField('galleryPortfolioCta','Pulsante per il Portfolio completo'),group:'gallery'},
+    {...ctaField('aboutCta','Pulsante per Chi sono'),group:'about'},
+    {...ctaField('contactPageCta','Pulsante per la pagina Contatti'),group:'shared',hidden:true},
+    {...seoField(),group:'seo'},
+  ],
 }

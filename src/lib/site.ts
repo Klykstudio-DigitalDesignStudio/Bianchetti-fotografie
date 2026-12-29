@@ -3,7 +3,7 @@ const rawSiteUrl = import.meta.env.VITE_SITE_URL?.trim()
 export const siteName = import.meta.env.VITE_SITE_NAME?.trim() || 'Francesca Bianchetti'
 export const siteTitleSuffix = 'Francesca Bianchetti Fotografia'
 export const siteDefaultDescription =
-    'Portfolio fotografico di Francesca Bianchetti tra ritratti, maternita, famiglia e storie autentiche.'
+    'Francesca Bianchetti, fotografia di ritratto e progetti fotografici. Guarda gli album e scrivimi per parlare del servizio che cerchi.'
 
 export function getSiteUrl() {
     if (rawSiteUrl) {
@@ -22,17 +22,17 @@ export function toAbsoluteUrl(path = '/') {
     return `${getSiteUrl()}${normalizedPath}`
 }
 
-export function buildPageTitle(title?: string) {
-    const cleanTitle = title?.trim()
+export function buildPageTitle(title?: string, suffix = siteTitleSuffix) {
+    const cleanTitle = title?.trim().replace(/\s+/g, ' ')
 
     if (!cleanTitle) {
-        return siteTitleSuffix
+        return suffix
     }
 
-    if (cleanTitle === siteTitleSuffix) {
-        return cleanTitle
+    if (cleanTitle === suffix || suffix.startsWith(cleanTitle + ' ')) {
+        return suffix
     }
 
-    return `${cleanTitle} | ${siteTitleSuffix}`
+    return `${cleanTitle} | ${suffix}`
 }
 

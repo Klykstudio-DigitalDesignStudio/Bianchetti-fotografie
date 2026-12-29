@@ -1,3 +1,5 @@
+import { seoField } from './sharedFields'
+
 const webpOnlyMessage = 'Per ora carica solo immagini in formato .webp, cosi evitiamo spreco di spazio.'
 
 function validateWebpImage(value: { asset?: { _ref?: string } } | undefined) {
@@ -13,6 +15,14 @@ export default {
     title: 'Album fotografici',
     type: 'document',
     fields: [
+        {
+            name: 'category',
+            title: 'Categoria nel portfolio',
+            type: 'reference',
+            to: [{ type: 'albumCategory' }],
+            description: 'Scegli o crea una categoria: il nome compare sulle card e nei filtri del Portfolio.',
+        },
+        seoField(),
         {
             name: 'title',
             title: 'Titolo album',

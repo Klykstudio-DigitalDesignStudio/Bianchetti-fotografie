@@ -1,12 +1,13 @@
 <template>
     <component
-        :is="as"
-        :href="as === 'a' ? href : undefined"
+        :is="isInternal ? RouterLink : as"
+        :href="as === 'a' && !isInternal ? destination : undefined"
+        :to="isInternal ? destination : undefined"
         :target="as === 'a' ? target : undefined"
         :rel="as === 'a' ? rel : undefined"
         :type="as === 'button' ? type : undefined"
         :class="[
-            'inline-flex items-center justify-center rounded-full border font-semibold transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2',
+            'fb-button',
             sizeClasses,
             variantClasses,
         ]"
@@ -17,10 +18,12 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
+import { RouterLink } from 'vue-router'
+import { safeHref } from '../lib/links'
 
 type Variant = 'full' | 'outline'
 type Size = 'sm' | 'md' | 'lg'
-type AsTag = 'button' | 'a'
+type AsTag = 'button' | 'a' | 'span'
 
 const props = withDefaults(
     defineProps<{
@@ -41,16 +44,17 @@ const props = withDefaults(
 )
 
 const sizeClasses = computed(() => {
-    if (props.size === 'sm') return 'px-4 py-2 text-xs tracking-[0.12em] uppercase'
-    if (props.size === 'lg') return 'px-8 py-4 text-base'
-    return 'px-6 py-3 text-sm'
+    return `fb-button-${props.size}`
 })
+
+const destination = computed(() => safeHref(props.href))
+const isInternal = computed(() => props.as === 'a' && (destination.value.startsWith('/') || destination.value.startsWith('#')))
 
 const variantClasses = computed(() => {
     if (props.variant === 'outline') {
-        return 'border-pink-400 text-pink-600 bg-white hover:bg-pink-50 focus-visible:ring-pink-300'
+        return 'fb-button-outline'
     }
 
-    return 'border-pink-500 bg-pink-500 text-white hover:bg-pink-600 hover:border-pink-600 focus-visible:ring-pink-300'
+    return 'fb-button-full'
 })
 </script>
