@@ -19,7 +19,20 @@ const result = spawnSync(process.execPath, [resolve(root, 'node_modules/sanity/b
 if (result.error) throw result.error
 if (result.status !== 0) process.exit(result.status || 1)
 
-const html = await readFile(resolve(output, 'index.html'), 'utf8')
+const htmlFile = resolve(output, 'index.html')
+const html = (await readFile(htmlFile, 'utf8'))
+  .replaceAll('href="/static/', 'href="/studio/static/')
+  .replaceAll('src="/static/', 'src="/studio/static/')
+await writeFile(htmlFile, html, 'utf8')
+const manifestFile = resolve(output, 'static/manifest.webmanifest')
+const manifest = JSON.parse(await readFile(manifestFile, 'utf8'))
+manifest.start_url = '/studio/'
+manifest.scope = '/studio/'
+manifest.icons = (manifest.icons || []).map(icon => ({
+  ...icon,
+  src: icon.src?.startsWith('/static/') ? '/studio' + icon.src : icon.src,
+}))
+await writeFile(manifestFile, JSON.stringify(manifest), 'utf8')
 if (!html.includes('/studio/static/')) throw new Error('Studio asset URLs must use /studio/static/.')
 const inlineHashes = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)]
   .filter(([,attributes,body]) => !/\bsrc\s*=/i.test(attributes) && body.trim())
@@ -40,6 +53,6 @@ const csp = [
   'upgrade-insecure-requests',
 ].join('; ')
 const headersFile = resolve(dist, '_headers')
-const websiteHeaders = await readFile(headersFile, 'utf8')
+const websiteHeaders = await readFile(resolve(root, 'public/_headers'), 'utf8')
 await writeFile(headersFile, websiteHeaders + `\n# Self-hosted Studio: override only its CSP; public website policy stays unchanged.\n/studio/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${csp}\n  X-Robots-Tag: noindex, nofollow\n`, 'utf8')
 console.log('Studio built at /studio/ with dedicated security headers and inline-script hashes.')
