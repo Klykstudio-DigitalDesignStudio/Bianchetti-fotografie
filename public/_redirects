@@ -1,2 +1,4 @@
 # Vue Router fallback for Cloudflare Pages / Netlify. Existing files are served first.
+/studio /studio/ 301
+/studio/* /studio/index.html 200
 /* /index.html 200

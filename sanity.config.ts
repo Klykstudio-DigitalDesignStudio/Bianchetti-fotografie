@@ -9,7 +9,7 @@ export default defineConfig({
     title: 'Francesca Bianchetti Fotografie',
     projectId: 'axuo70sl',
     dataset: 'production',
-    basePath: '/studio',
+    basePath: process.env.SANITY_STUDIO_SELF_HOSTED === 'true' ? '/' : '/studio',
     plugins: [
         structureTool({
             structure: deskStructure,

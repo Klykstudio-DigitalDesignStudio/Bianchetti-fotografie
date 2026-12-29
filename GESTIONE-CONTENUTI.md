@@ -2,7 +2,7 @@
 
 Progetto: **Bianchetti fotografie**, ID `axuo70sl`, dataset `production`.
 
-Studio online aggiornato: [bianchetti-fotografie.sanity.studio](https://bianchetti-fotografie.sanity.studio/). Le nuove voci e gli schemi sono già distribuiti; accedere con l'account autorizzato al progetto.
+Accesso dal sito dev: [bianchetti-fotografie.pages.dev/studio/](https://bianchetti-fotografie.pages.dev/studio/). Lo Studio viene incluso nel deploy Cloudflare, con lo stesso progetto e gli stessi contenuti; richiede un account autorizzato. Non è necessario acquistare un dominio per usarlo. L'indirizzo alternativo [bianchetti-fotografie.sanity.studio](https://bianchetti-fotografie.sanity.studio/) resta disponibile.
 
 Avviare lo Studio con `npm run studio` e aprire l'indirizzo stampato nel terminale (normalmente `http://localhost:3333/studio`). Accedere con l'account autorizzato al progetto. Il sito locale è disponibile con `npm run dev`.
 
@@ -58,6 +58,8 @@ Pinterest e Behance sono inizialmente disattivati; attivarli dopo aver inserito 
 Gli schemi dello Studio sono inclusi nel repository e la nuova interfaccia è stata distribuita sullo Studio online esistente. Per distribuire futuri aggiornamenti usare `npm run studio:deploy`; hostname e applicazione sono fissati nella configurazione CLI. Questo aggiorna l'editor, mentre la pubblicazione dei contenuti resta un'azione separata nello Studio.
 
 Il frontend locale è autorizzato a leggere Sanity da `http://localhost:5173` e `http://127.0.0.1:5173`, senza token o cookie. Prima di pubblicare il sito su un nuovo dominio, aggiungere quel dominio alle origini CORS del progetto.
+
+Il dominio `https://bianchetti-fotografie.pages.dev` è autorizzato anche per le richieste autenticate dello Studio. Il suo editor usa comunque il dataset `production`: la parola dev riguarda l'indirizzo del sito, non un dataset separato. Per il futuro dominio aggiungere l'origine esatta con credenziali e registrare il nuovo indirizzo Studio. Non autorizzare indiscriminatamente tutti i sottodomini `pages.dev`.
 
 Gli script `prepare-sanity-drafts.mjs` e `bootstrap-sanity-drafts.mjs` preparano e creano esclusivamente le bozze iniziali. Il bootstrap controlla progetto e dataset e conserva ogni documento già esistente. Non servono per i normali aggiornamenti di Francesca.
 
