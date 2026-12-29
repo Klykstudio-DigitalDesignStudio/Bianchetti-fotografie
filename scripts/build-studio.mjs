@@ -55,4 +55,11 @@ const csp = [
 const headersFile = resolve(dist, '_headers')
 const websiteHeaders = await readFile(resolve(root, 'public/_headers'), 'utf8')
 await writeFile(headersFile, websiteHeaders + `\n# Self-hosted Studio: override only its CSP; public website policy stays unchanged.\n/studio/*\n  ! Content-Security-Policy\n  Content-Security-Policy: ${csp}\n  X-Robots-Tag: noindex, nofollow\n`, 'utf8')
+const workerSource = await readFile(resolve(root, 'scripts/studio-worker.mjs'), 'utf8')
+await writeFile(resolve(dist, '_worker.js'), workerSource.replace("'__STUDIO_CSP__'", JSON.stringify(csp)), 'utf8')
+await writeFile(resolve(dist, '_routes.json'), JSON.stringify({
+  version: 1,
+  include: ['/studio', '/studio/*'],
+  exclude: ['/studio/static/*'],
+}), 'utf8')
 console.log('Studio built at /studio/ with dedicated security headers and inline-script hashes.')

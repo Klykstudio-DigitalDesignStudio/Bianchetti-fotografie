@@ -9,7 +9,7 @@
     "studio:deploy": "sanity deploy",
     "prebuild": "node scripts/generate-seo-files.mjs",
     "build": "vue-tsc -b && vite build",
-    "postbuild": "node scripts/prerender-pages.mjs && node scripts/build-studio.mjs",
+    "postbuild": "node scripts/prerender-pages.mjs && node scripts/build-studio.mjs && node scripts/check-studio-worker.mjs",
     "preview": "vite preview",
     "check:content": "node scripts/check-content.mjs"
   },
