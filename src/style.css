@@ -21,6 +21,7 @@
   --color-lilac: #c6aaff;
   --color-lime: #d5e94c;
   --color-fuchsia: #e94b8a;
+  --color-orange: #ff8a3d;
   --font-display: 'Fraunces', Georgia, serif;
   --font-sans: 'Bricolage Grotesque', Arial, sans-serif;
 }
@@ -412,3 +413,61 @@ p, .fb-button, .fb-nav-item, .social-card-title, .brand-caption { overflow-wrap:
 
 .not-found-page { display: flex; flex-wrap: wrap; gap: 24px; }
 .not-found-page > h1, .not-found-page > p { flex-basis: 100%; }
+
+/* Warm decorative accents shared across the public pages. */
+.hero-copy > .eyebrow::before {
+  content: '';
+  display: inline-block;
+  width: 26px;
+  height: 26px;
+  margin-right: 10px;
+  vertical-align: middle;
+  background: var(--color-orange);
+  mask: url('/brand/bloom-ink.svg') center / contain no-repeat;
+}
+.album-card-meta > span {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--color-orange);
+  color: var(--color-ink);
+  font-size: 20px;
+}
+.process-grid article > .eyebrow {
+  justify-self: start;
+  max-width: 100%;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--color-orange);
+}
+.portfolio-eye, .bloom-motif, .contact-eye { position: relative; isolation: isolate; }
+.portfolio-eye::before {
+  content: '';
+  position: absolute;
+  inset: 18px;
+  border-radius: 44% 56% 52% 48%;
+  background: var(--color-orange);
+  transform: rotate(-12deg);
+}
+.bloom-motif::before {
+  content: '';
+  position: absolute;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--color-orange);
+}
+.contact-eye::before {
+  content: '';
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  width: clamp(52px, 6vw, 80px);
+  aspect-ratio: 1;
+  border-top-left-radius: 100%;
+  background: var(--color-orange);
+}
+.portfolio-eye > img, .bloom-motif > img, .contact-eye > img { position: relative; }
